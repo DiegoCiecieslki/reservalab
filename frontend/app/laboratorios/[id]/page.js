@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import BotaoExcluir from "@/components/BotaoExcluir";
 import { buscarLaboratorio, listarReservas } from "@/lib/api";
 import { formatarData, formatarHora } from "@/lib/formatos";
 
@@ -93,6 +94,13 @@ export default async function AgendaLaboratorio({ params, searchParams }) {
                         {reserva.responsavel}
                       </p>
                     </div>
+                    <Link
+                      href={`/reservas/${reserva.id}/editar`}
+                      className="text-sm font-medium text-blue-700 hover:underline"
+                    >
+                      Editar
+                    </Link>
+                    <BotaoExcluir id={reserva.id} laboratorioId={laboratorio.id} />
                   </li>
                 ))}
               </ul>
