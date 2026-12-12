@@ -74,7 +74,7 @@ class ReservaApiTests(APITestCase):
 
     def test_bloqueia_reserva_que_engloba_outra(self):
         resposta = self.client.post(
-            "/api/reservas/", self.payload("07:00", "11:00")
+            "/api/reservas/", self.payload("07:30", "11:00")
         )
         self.assertEqual(resposta.status_code, 400)
         self.assertIn("non_field_errors", resposta.data)
@@ -83,5 +83,25 @@ class ReservaApiTests(APITestCase):
         outro = Laboratorio.objects.create(nome="Outro Lab", bloco="B", capacidade=5)
         resposta = self.client.post(
             "/api/reservas/", self.payload("08:00", "10:00", laboratorio=outro.id)
+        )
+        self.assertEqual(resposta.status_code, 201)
+
+    def test_bloqueia_inicio_antes_da_abertura(self):
+        resposta = self.client.post(
+            "/api/reservas/", self.payload("07:00", "08:00")
+        )
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("hora_inicio", resposta.data)
+
+    def test_bloqueia_fim_depois_do_fechamento(self):
+        resposta = self.client.post(
+            "/api/reservas/", self.payload("22:00", "23:00")
+        )
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("hora_fim", resposta.data)
+
+    def test_aceita_reserva_nos_limites_do_horario(self):
+        resposta = self.client.post(
+            "/api/reservas/", self.payload("21:00", "22:30")
         )
         self.assertEqual(resposta.status_code, 201)
